@@ -6,6 +6,11 @@ updates:
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 5
+    ignore:
+      # Stay on the current majors (Spring Boot 3.5.x, Java 21, etc.);
+      # major upgrades are tracked deliberately, not as automatic PRs.
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
 
   # npm — root workspace lockfile covers apps/frontend
   - package-ecosystem: "npm"
@@ -13,6 +18,9 @@ updates:
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 5
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: "github-actions"
     directory: "/"
