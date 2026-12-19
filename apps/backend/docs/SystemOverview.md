@@ -17,7 +17,7 @@ The OnTheGoRentals system is composed of several key components that work togeth
 * **Frontend Single Page Application (SPA):**
     * **Description:** An interactive and responsive user interface that allows users and administrators to interact
       with the system. The frontend project is maintained in a separate
-      repository: [OnTheGoRentalsFrontend](https://github.com/NemesisGuy/OnTheGoRentalsFrontend).
+      repository: [OnTheGoRentalsFrontend](https://github.com/NemesisGuy/OnTheGoRentalsFrontend), now maintained in this monorepo at `apps/frontend`.
     * **Technology:** Developed using Vue.js.
 * **Database:**
     * **Description:** The persistence layer responsible for storing all application data, including user accounts,
@@ -30,7 +30,7 @@ The OnTheGoRentals system is composed of several key components that work togeth
 
 ## II. Core Technologies & Technology Stack
 
-* **Backend:** Java 21, Spring Boot 3.5.0, Spring MVC, Spring Security 6.5.0, Spring Data JPA, JWT (JSON Web Tokens)
+* **Backend:** Java 21, Spring Boot 3.5.16, Spring MVC, Spring Security 6.5.x, Spring Data JPA, JWT (JSON Web Tokens)
 * **Frontend:** Vue.js
 * **Database:** MySQL (Relational DB; H2 in development; PostgreSQL/MySQL in production also noted)
 * **Build Tool:** Maven (Maven or Gradle also noted)

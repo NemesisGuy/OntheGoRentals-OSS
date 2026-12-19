@@ -7,7 +7,7 @@ This guide provides information for developers working on the OnTheGoRentals fro
 ## 2. Project Setup
 
 ### 2.1. Prerequisites
-*   **Node.js**: Latest LTS version recommended. (e.g., v18.x or v20.x). You can use [nvm](https://github.com/nvm-sh/nvm) to manage Node.js versions.
+*   **Node.js**: v22+ recommended (see root `package.json` `engines`). You can use [nvm](https://github.com/nvm-sh/nvm) to manage Node.js versions.
 *   **npm**: Should be installed with Node.js.
 *   **Git**: For version control.
 *   **Recommended IDE**: [VSCode](https://code.visualstudio.com/) with the following extensions:
@@ -16,12 +16,12 @@ This guide provides information for developers working on the OnTheGoRentals fro
     *   (Add any other common extensions like ESLint, Prettier if they are set up for the project)
 
 ### 2.2. Installation
-1.  **Clone the repository:**
+1.  **Clone the monorepo:**
     ```bash
-    git clone <your-repository-url>
-    cd OnTheGoRentalsFrontend
+    git clone https://github.com/NemesisGuy/OntheGoRentals-OSS.git
+    cd OntheGoRentals-OSS
     ```
-2.  **Install dependencies:**
+2.  **Install dependencies (from the repo root — npm workspaces):**
     ```bash
     npm install
     ```
@@ -38,7 +38,7 @@ This guide provides information for developers working on the OnTheGoRentals fro
 *   **Framework**: Vue 3 with Vite.
 *   **Language**: JavaScript (and potentially TypeScript if used).
 *   **Routing**: `vue-router` is used for client-side navigation. Configurations are in `src/router/`.
-*   **State Management**: Pinia (or Vuex, check `src/store/`) is used for global state management. Store modules are typically located in `src/store/`.
+*   **State Management**: No state library is active. `src/store/store.js` is a commented-out Vuex scaffold and Vuex was removed as a dependency; `src/store/currencyStore.js` is a plain Vue `ref`. Add Pinia if/when global state is actually needed.
 *   **API Communication**: `axios` is used for making HTTP requests to the backend. The primary Axios instance and interceptors are configured in `src/api.js`.
 *   **Styling**: (Describe the styling approach, e.g., "Global CSS in `src/assets/Styles/styles.css`, component-scoped styles within Vue components").
 
@@ -51,7 +51,7 @@ Refer to the "Project Structure" section in the main [README.md](../README.md) f
     *   **`App.vue`**: The root Vue component.
     *   **`api.js`**: Axios configuration for backend API calls. This is where the runtime API URL configuration (see `DEPLOYMENT.md`) is primarily consumed.
     *   **`router/index.js`**: Defines all application routes.
-    *   **`store/store.js`** (or `src/stores/` for Pinia): Defines the state management setup.
+    *   **`store/store.js`**: Inactive, commented-out state store scaffold (Vuex removed). See State Management below.
     *   **`components/`**: Contains reusable UI components, organized into:
         *   `Admin/`: Components specific to the admin interface.
         *   `Main/`: Components for the main user-facing application.
@@ -59,13 +59,15 @@ Refer to the "Project Structure" section in the main [README.md](../README.md) f
     *   **`views/`** (or `pages/`): (If this convention is used) Higher-level components that represent application pages/views. Otherwise, components in `components/` might serve this role directly.
 *   **`public/`**: Static assets that are copied directly to the build output. `index.html` and `config.js` (generated at runtime in Docker) are key files here.
 *   **`configs/`**: May contain configuration files used by other services (e.g., Nginx).
-*   **`docker/`**: Contains Docker-related files (`Dockerfile`, `docker-compose*.yml`).
+*   **`docker/`**: Legacy Docker files kept for reference. The active `Dockerfile` lives at the app root and is built by the monorepo's root `docker-compose.yml`.
 *   **`docs/`**: Project documentation.
 
 ## 5. Development Workflow
 
 ### 5.1. Running the Development Server
 ```bash
+npm run dev:frontend     # from repo root
+# or, inside apps/frontend:
 npm run dev
 ```
 This will start the Vite development server, usually on `http://localhost:5173` (check your `vite.config.js` or terminal output). It supports Hot Module Replacement (HMR) for a fast development experience.
@@ -90,10 +92,9 @@ This will start the Vite development server, usually on `http://localhost:5173` 
 
 ## 7. State Management
 
-*   The application uses [Pinia/Vuex] for managing global application state.
-*   The main store setup is in `src/store/store.js` (or `src/stores/index.js` for Pinia).
-*   Modules are used to organize state for different features (e.g., user authentication, car data).
-*   When adding new global state, consider if it belongs in an existing module or if a new one is needed.
+*   There is currently **no active global state library**. Vuex was removed as a dependency and `src/store/store.js` is an unused commented-out scaffold.
+*   `src/store/currencyStore.js` is a plain Vue `ref`. Prefer local component state or composables until shared state genuinely warrants a library.
+*   If global state is added, Pinia is the standard choice for Vue 3; add it as a dependency and document the store here.
 
 ## 8. Routing
 

@@ -1,5 +1,7 @@
-const token = 'PASTE_SHORT_LIVED_ADMIN_JWT_HERE'; // Replace with your actual JWT token
-const apiUrl = 'https://otgbackend.nemesisnet.co.za/api/admin/help-center/create'; // Replace with your API endpoint
+// Standalone one-off seeding script (not imported by the app).
+// Supply a short-lived admin JWT when running; never commit real tokens.
+const token = 'PASTE_SHORT_LIVED_ADMIN_JWT_HERE';
+const apiUrl = import.meta.env?.VITE_BACKEND_API_URL ? `${import.meta.env.VITE_BACKEND_API_URL}/api/admin/help-center/create` : '/api/admin/help-center/create';
 
 // Sample data for 20 entries
 const entries = [

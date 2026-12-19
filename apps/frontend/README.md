@@ -1,5 +1,9 @@
 # OnTheGoRentalsFrontend
 
+> Part of the [OnTheGoRentals-OSS monorepo](../../README.md). This app lives at `apps/frontend`.
+> The original standalone repository remains available as an archive at
+> [NemesisGuy/OnTheGoRentalsFrontend](https://github.com/NemesisGuy/OnTheGoRentalsFrontend).
+
 ## Project Overview
 
 OnTheGoRentals is a web application designed to streamline the car rental process. Its main purpose is to provide a user-friendly platform for customers to browse, book, and manage car rentals, while also offering administrators the tools to manage the vehicle fleet and rental operations.
@@ -22,13 +26,13 @@ The project is organized as follows:
         *   `Admin/`: Components specific to the admin dashboard.
         *   `Main/`: Components used in the main user-facing application.
     *   `router/`: Includes the Vue Router configuration (`index.js`), defining the application's routes.
-    *   `store/`: For state management using Pinia. Each file typically represents a module or store.
+    *   `store/`: State management scaffolding. Currently unused — `store.js` is a commented-out Vuex scaffold (Vuex was removed as a dependency) and `currencyStore.js` is a plain Vue `ref`.
     *   `views/`: (Currently, view-specific components are often placed directly within `components/Main` or `components/Admin` and linked via the router. This structure can be adapted if dedicated view components become necessary.)
     *   `api.js`: Configures and exports an Axios instance for making HTTP requests to the backend API.
-    *   `main.js`: The entry point for the Vue application. It initializes Vue, sets up plugins (like the router and Pinia), and mounts the root component.
+    *   `main.js`: The entry point for the Vue application. It initializes Vue, registers global components, installs the router, and mounts the root component.
 *   `docs/`: Contains project documentation files, such as deployment guides and developer guidelines.
-*   `docker/`: Includes Docker-related files, like `Dockerfile` and `docker-compose.yml`, for containerizing the application.
-*   `.env.*`: Environment configuration files (e.g., `.env.development`, `.env.production`) for managing environment-specific variables.
+*   `docker/`: Legacy Docker-related files kept for reference. The active `Dockerfile` is at the app root and is built by the monorepo's root `docker-compose.yml`.
+*   `env/`: Environment configuration files (e.g., `.env.development`, `.env.production`) for managing environment-specific variables. Local overrides (`env/.env.local`, `env/.env.development.local`) are gitignored.
 
 ## Getting Started
 
@@ -39,20 +43,20 @@ The project is organized as follows:
 
 ### Installation
 
-1.  Clone the repository:
+1.  Clone the monorepo:
     ```bash
-    git clone <repository-url>
-    ```
-    (Replace `<repository-url>` with the actual URL of the repository)
-
-2.  Navigate to the project directory:
-    ```bash
-    cd OnTheGoRentalsFrontend
+    git clone https://github.com/NemesisGuy/OntheGoRentals-OSS.git
+    cd OntheGoRentals-OSS
     ```
 
-3.  Install dependencies:
-    ```sh
+2.  Install workspace dependencies from the repository root:
+    ```bash
     npm install
+    ```
+
+3.  Start the frontend:
+    ```bash
+    npm run dev:frontend
     ```
 
 ## Usage (Development)
@@ -60,6 +64,8 @@ The project is organized as follows:
 To run the application in development mode with hot-reloading:
 
 ```sh
+npm run dev:frontend     # from repo root
+# or, inside apps/frontend:
 npm run dev
 ```
 
@@ -70,6 +76,8 @@ Once the development server is running (typically indicated by a message in the 
 To compile and minify the application for production:
 
 ```sh
+npm run build:frontend   # from repo root
+# or, inside apps/frontend:
 npm run build
 ```
 

@@ -6,7 +6,7 @@ development based on this existing structure.
 
 ## I. Core Technologies
 
-* **Backend:** Java 21, Spring Boot 3.5.0, Spring MVC (REST Controllers), Spring Data JPA (with Hibernate), Spring
+* **Backend:** Java 21, Spring Boot 3.5.16, Spring MVC (REST Controllers), Spring Data JPA (with Hibernate), Spring
   Security 6.5.0
 * **Database:** Relational (e.g., H2 for development, potentially PostgreSQL/MySQL for deployment)
 * **Build Tool:** Maven or Gradle

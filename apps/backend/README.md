@@ -1,12 +1,12 @@
 # On-The-Go Rentals
 
-[![Latest Release](https://img.shields.io/github/v/release/NemesisGuy/OnTheGoRentals?include_prereleases&label=latest%20beta&color=blue&style=for-the-badge)](https://github.com/NemesisGuy/OnTheGoRentals/releases/latest)
+[![Latest Release](https://img.shields.io/github/v/release/NemesisGuy/OntheGoRentals-OSS?include_prereleases&label=latest%20beta&color=blue&style=for-the-badge)](https://github.com/NemesisGuy/OntheGoRentals-OSS/releases/latest)
 [![Java Version](https://img.shields.io/badge/Java-21-yellow.svg?style=for-the-badge)](https://www.oracle.com/java/technologies/javase/jdk21-archive-downloads.html)
-[![Spring Boot Version](https://img.shields.io/badge/Spring_Boot-3.5.0-blueviolet.svg?style=for-the-badge)](https://spring.io/projects/spring-boot)
+[![Spring Boot Version](https://img.shields.io/badge/Spring_Boot-3.5.16-blueviolet.svg?style=for-the-badge)](https://spring.io/projects/spring-boot)
 [![Spring Security Version](https://img.shields.io/badge/Spring_Security-6.5.0-blueviolet.svg?style=for-the-badge)](https://spring.io/projects/spring-security)
 [![JWT Authentication](https://img.shields.io/badge/Authentication-JWT-blue.svg?style=for-the-badge)](https://jwt.io/)
 [![License](https://img.shields.io/badge/License-Apache_2.0-green.svg?style=for-the-badge)](docs/LICENSE)
-[![Build Status](https://img.shields.io/badge/Build-Passing-brightgreen.svg?style=for-the-badge)](https://github.com/NemesisGuy/OnTheGoRentals/actions) <!-- Placeholder for GitHub Actions -->
+[![Build Status](https://img.shields.io/badge/Build-Passing-brightgreen.svg?style=for-the-badge)](https://github.com/NemesisGuy/OntheGoRentals-OSS/actions)
 [![Docker Version](https://img.shields.io/badge/Docker-Ready-blue.svg?style=for-the-badge)](https://www.docker.com/)
 
 ## Project Description
@@ -38,7 +38,7 @@ The core purpose is to allow registered users to browse available cars, make boo
 
 *   **Backend:**
     *   Java 21
-    *   Spring Boot 3.5.0
+    *   Spring Boot 3.5.16
     *   Spring Security 6.5.0 (JWT & OAuth2)
     *   Spring Data JPA / Hibernate
     *   **Thymeleaf:** For server-side HTML email templating.
@@ -46,7 +46,7 @@ The core purpose is to allow registered users to browse available cars, make boo
     *   Maven
 *   **Frontend:**
     *   Vue.js 3 (Composition API)
-    *   Maintained in a separate repository: [OnTheGoRentalsFrontend](https://github.com/NemesisGuy/OnTheGoRentalsFrontend)
+    *   Maintained in this monorepo at [`apps/frontend`](../frontend/)
 *   **API Documentation:**
     *   OpenAPI 3 via `springdoc-openapi`
 *   **Containerization & DevOps:**
@@ -66,7 +66,7 @@ To get the OnTheGoRentals system up and running, follow these instructions.
 *   **Java Development Kit (JDK):** Version 21 or later.
 *   **Maven:** Apache Maven build tool.
 *   **Docker:** Docker Desktop or Docker Engine with Docker Compose.
-*   **Node.js:** Required to run the [frontend application](https://github.com/NemesisGuy/OnTheGoRentalsFrontend).
+*   **Node.js:** Required to run the [frontend application](../frontend/).
 *   **Git:** For cloning the repository.
 
 ### Backend Setup & Running (Local Development)
@@ -75,8 +75,8 @@ This method is recommended for active development and debugging within an IDE li
 
 1.  **Clone the repository:**
     ```bash
-    git clone https://github.com/NemesisGuy/OnTheGoRentals.git
-    cd OnTheGoRentals
+    git clone https://github.com/NemesisGuy/OntheGoRentals-OSS.git
+    cd OntheGoRentals-OSS
     ```
 
 2.  **Run Dependencies with Docker:** Before running the app locally, start the required services (database, MinIO, etc.) using Docker Compose. This ensures your local app has something to connect to.
@@ -87,7 +87,7 @@ This method is recommended for active development and debugging within an IDE li
 
 3.  **Configure Local Secrets:**
     The project uses a `application-secrets.properties` file for local development, which is **not** committed to Git.
-    *   In the `src/main/resources/` directory, create a new file named `application-secrets.properties`.
+    *   In the `apps/backend/src/main/resources/` directory, create a new file named `application-secrets.properties`.
     *   Populate it with your local development secrets. This includes database credentials, JWT secrets, and your Google OAuth2 client details. Refer to the example below:
 
     <details>
@@ -146,7 +146,7 @@ The provided `docker-compose.yml` file will run the entire application stack, in
 
 ### Frontend Setup
 
-For instructions on setting up and running the Vue.js frontend, please refer to the README in the [OnTheGoRentalsFrontend repository](https://github.com/NemesisGuy/OnTheGoRentalsFrontend).
+For instructions on setting up and running the Vue.js frontend, please refer to the [frontend README](../frontend/README.md).
 
 ## API Documentation with Swagger
 
