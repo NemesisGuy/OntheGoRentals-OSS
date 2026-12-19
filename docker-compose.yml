@@ -34,8 +34,10 @@ services:
       start_period: 30s
 
   # 2. MinIO S3-Compatible Object Storage Service
+  # Official minio/minio images were removed from Docker Hub (404); use the
+  # pinned community rebuild of the same MinIO release (includes minio + mc).
   minio:
-    image: minio/minio:latest
+    image: pgsty/minio:RELEASE.2026-08-04T00-00-00Z
     container_name: onthegorentals-minio
     command: server /data --console-address ":9001"
     ports:

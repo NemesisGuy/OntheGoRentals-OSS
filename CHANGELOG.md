@@ -51,6 +51,10 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### Fixed
 
+-   Replaced `minio/minio:latest` (official images removed from Docker Hub —
+    now HTTP 404) with pinned `pgsty/minio:RELEASE.2026-08-04T00-00-00Z` in the
+    staging and root compose files; same `/data` layout and `mc ready local`
+    healthcheck, existing `minio-data` volume preserved.
 -   Deflaked `RefreshTokenServiceImplTest.createRefreshToken_shouldUpdateExistingToken_whenUserExistsAndTokenExists`:
     backdates the existing token to half-life instead of relying on wall-clock
     elapsed time between setup and act (identical `Instant.now()` on coarse clocks).

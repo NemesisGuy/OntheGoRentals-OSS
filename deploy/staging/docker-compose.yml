@@ -36,8 +36,11 @@ services:
       start_period: 30s
 
   # 2. MinIO Object Storage
+  # NOTE: official minio/minio + minio/mc images were removed from Docker Hub
+  # (HTTP 404). pgsty/minio is a community rebuild of the same MinIO release
+  # (minio + mc included, same /data volume layout). Pinned, do not use :latest.
   minio:
-    image: minio/minio:latest
+    image: pgsty/minio:RELEASE.2026-08-04T00-00-00Z
     container_name: staging-minio-server
     command: server /data --console-address ":9001"
     restart: unless-stopped
