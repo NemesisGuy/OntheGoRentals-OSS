@@ -1,0 +1,34 @@
+# --- Monorepo root ignores (app-specific rules live in apps/*/.gitignore) ---
+
+# JS workspace
+node_modules/
+dist/
+dist-ssr/
+coverage/
+*.local
+*.log
+
+# Root docker-compose environment (copy .env.example -> .env)
+# NOTE: bare ".env" is deliberately NOT ignored repo-wide — apps/backend
+# and apps/frontend keep their own historically tracked env files.
+# Only the root compose file and local overrides are ignored here.
+/.env
+**/.env.local
+**/.env.*.local
+
+# Backend secrets (belt-and-braces; also covered in apps/backend/.gitignore)
+**/application-secrets.properties
+**/application.properties
+**/old-application.properties
+
+# Build output / IDE / OS
+target/
+out/
+.idea/
+*.iml
+*.iws
+.vscode/
+.DS_Store
+
+# Runtime uploads (car images etc.)
+apps/backend/uploads/

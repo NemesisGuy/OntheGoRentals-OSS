@@ -1,0 +1,21 @@
+version: 2
+updates:
+  # Java / Maven — backend (apps/backend/pom.xml)
+  - package-ecosystem: "maven"
+    directory: "/apps/backend"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+
+  # npm — root workspace lockfile covers apps/frontend
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 3

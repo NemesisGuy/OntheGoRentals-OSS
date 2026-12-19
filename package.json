@@ -1,0 +1,21 @@
+{
+  "name": "onthegorentals-oss",
+  "version": "0.2.0",
+  "private": true,
+  "description": "OnTheGoRentals monorepo — Spring Boot backend (apps/backend) + Vue frontend (apps/frontend)",
+  "workspaces": [
+    "apps/frontend"
+  ],
+  "scripts": {
+    "dev:frontend": "npm run dev --workspace=@onthegorentals/frontend",
+    "build:frontend": "npm run build --workspace=@onthegorentals/frontend",
+    "preview:frontend": "npm run preview --workspace=@onthegorentals/frontend",
+    "build:backend": "mvn -f apps/backend/pom.xml package -DskipTests",
+    "test:backend": "mvn -f apps/backend/pom.xml test",
+    "verify": "npm run build:frontend && npm run test:backend"
+  },
+  "engines": {
+    "node": ">=22.12.0",
+    "npm": ">=10.0.0"
+  }
+}
