@@ -2,7 +2,7 @@ package za.ac.cput.service.impl;
 
 import io.minio.*;
 import io.minio.errors.ErrorResponseException;
-import io.minio.http.Method;
+import io.minio.Http;
 import io.minio.messages.Item;
 import jakarta.annotation.PostConstruct;
 import org.slf4j.Logger;
@@ -94,7 +94,7 @@ public class MinioStorageService implements IFileStorageService {
                     PutObjectArgs.builder()
                             .bucket(bucketName)
                             .object(key)
-                            .stream(file.getInputStream(), file.getSize(), -1)
+                            .stream(file.getInputStream(), file.getSize(), -1L)
                             .contentType(file.getContentType())
                             .build()
             );
@@ -192,7 +192,7 @@ public class MinioStorageService implements IFileStorageService {
             // Step 1: Generate the pre-signed URL. It may contain an incorrect internal base URL.
             String internalUrlString = minioClient.getPresignedObjectUrl(
                     GetPresignedObjectUrlArgs.builder()
-                            .method(Method.GET)
+                            .method(Http.Method.GET)
                             .bucket(bucketName)
                             .object(key)
                             .expiry(7, TimeUnit.DAYS)
