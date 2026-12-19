@@ -104,6 +104,10 @@ class RefreshTokenServiceImplTest {
 
     @Test
     void createRefreshToken_shouldUpdateExistingToken_whenUserExistsAndTokenExists() {
+        // Backdate the existing token to half its lifetime, simulating an aged token
+        // being rotated. (Previously this relied on setup->act wall-clock elapsed time,
+        // which is flaky where Instant.now() granularity is coarse, e.g. Windows.)
+        sampleRefreshToken.setExpiryDate(Instant.now().plusMillis(refreshTokenDurationMs / 2));
         String oldTokenString = sampleRefreshToken.getToken();
         Instant oldExpiry = sampleRefreshToken.getExpiryDate();
 
