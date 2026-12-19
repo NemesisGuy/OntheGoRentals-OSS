@@ -17,6 +17,10 @@ coverage/
 **/.env.*.local
 deploy/**/.env
 
+# Local-only legacy compose containing real secrets — NEVER commit
+deploy/**/docker-compose.legacy.yml
+deploy/**/*.secret.yml
+
 # Backend secrets (belt-and-braces; also covered in apps/backend/.gitignore)
 **/application-secrets.properties
 **/application.properties
