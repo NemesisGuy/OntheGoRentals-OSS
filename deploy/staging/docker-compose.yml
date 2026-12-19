@@ -1,0 +1,140 @@
+# OnTheGoRentals-OSS — staging stack
+#
+# Deploy / update:
+#   cp deploy/staging/.env.example deploy/staging/.env   # fill in real values
+#   docker compose -f deploy/staging/docker-compose.yml --env-file deploy/staging/.env pull
+#   docker compose -f deploy/staging/docker-compose.yml --env-file deploy/staging/.env up -d
+#
+# No monitoring services here — the separate LGTM stack scrapes the backend's
+# existing /actuator/prometheus endpoint externally.
+#
+# IMPORTANT: this reuses the same named volumes (mysql-data, minio-data) and
+# network (staging-network), so data survives image updates. Keep deploying
+# under the same Compose project / Portainer stack name so Docker reattaches
+# the existing <project>_mysql-data and <project>_minio-data volumes.
+
+services:
+  # 1. MySQL Database
+  mysql:
+    image: mysql:8.0
+    container_name: staging-mysql-db
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: OnTheGoRentalsDatabase
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?set MYSQL_ROOT_PASSWORD in .env}
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+    networks:
+      - staging-network
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost --password=\"$$MYSQL_ROOT_PASSWORD\""]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  # 2. MinIO Object Storage
+  minio:
+    image: minio/minio:latest
+    container_name: staging-minio-server
+    command: server /data --console-address ":9001"
+    restart: unless-stopped
+    ports:
+      - "9012:9000"
+      - "9013:9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-minioadmin}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-minioadmin}
+      MINIO_SERVER_URL: "https://minio-api.nemesisnet.co.za"
+      MINIO_BROWSER_REDIRECT_URL: "https://minio-console.nemesisnet.co.za"
+    volumes:
+      - minio-data:/data
+    networks:
+      - staging-network
+    healthcheck:
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 30s
+      timeout: 20s
+      retries: 3
+
+  # 3. Spring Boot Backend (Docker Hub monorepo image, always pulled fresh)
+  backend:
+    image: nemesisguy/on-the-go-rentals-backend:latest
+    pull_policy: always
+    container_name: staging-backend-app
+    restart: unless-stopped
+    environment:
+      - SPRING_PROFILES_ACTIVE=staging,storage-minio
+      - SPRING_DATASOURCE_URL=jdbc:mysql://mysql:3306/OnTheGoRentalsDatabase?createDatabaseIfNotExist=true&allowPublicKeyRetrieval=true&useSSL=false&serverTimezone=UTC
+      - SPRING_DATASOURCE_USERNAME=root
+      - SPRING_DATASOURCE_PASSWORD=${MYSQL_ROOT_PASSWORD:?set MYSQL_ROOT_PASSWORD in .env}
+      - SPRING_JPA_HIBERNATE_DDL_AUTO=update
+      - MINIO_URL=http://minio:9000
+      - MINIO_PUBLIC_URL=https://minio-api.nemesisnet.co.za
+      - APP_PUBLIC_API_URL=https://otgrapi.nemesisnet.co.za
+      - MINIO_ACCESS_KEY=${MINIO_ROOT_USER:-minioadmin}
+      - MINIO_SECRET_KEY=${MINIO_ROOT_PASSWORD:-minioadmin}
+      - MINIO_BUCKET_NAME=car-rental-app
+      - JWT_SECRET=${JWT_SECRET:?set JWT_SECRET in .env}
+      - JWT_EXPIRATION=36000000
+      - JWT_REFRESH_TOKEN_EXPIRATION_MS=604800000
+      - GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID:?set GOOGLE_CLIENT_ID in .env}
+      - GOOGLE_CLIENT_SECRET=${GOOGLE_CLIENT_SECRET:?set GOOGLE_CLIENT_SECRET in .env}
+      - GOOGLE_REDIRECT_URI=https://otgrapi.nemesisnet.co.za/login/oauth2/code/google
+      - APP_FRONTEND_URL=https://otgr.nemesisnet.co.za
+      - SPRING_MAIL_HOST=smtp-relay.brevo.com
+      - SPRING_MAIL_PORT=587
+      - SPRING_MAIL_USERNAME=${SPRING_MAIL_USERNAME:?set SPRING_MAIL_USERNAME in .env}
+      - SPRING_MAIL_PASSWORD=${SPRING_MAIL_PASSWORD:?set SPRING_MAIL_PASSWORD in .env}
+      - SPRING_MAIL_PROPERTIES_MAIL_SMTP_AUTH=true
+      - SPRING_MAIL_PROPERTIES_MAIL_SMTP_STARTTLS_ENABLE=true
+      - APP_EMAIL_FROM=no-reply@nemesisnet.co.za
+    ports:
+      - "8087:8080"
+    networks:
+      - staging-network
+    depends_on:
+      mysql:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+
+  # 4. Vue Frontend (Docker Hub monorepo image, always pulled fresh)
+  frontend:
+    image: nemesisguy/on-the-go-rentals-frontend:latest
+    pull_policy: always
+    container_name: staging-frontend-app
+    restart: unless-stopped
+    ports:
+      - "8081:80"
+    environment:
+      - BACKEND_API_BASE_URL=https://otgrapi.nemesisnet.co.za
+    networks:
+      - staging-network
+    depends_on:
+      - backend
+
+  # 5. phpMyAdmin (remove this block if you don't want it on staging)
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin
+    container_name: staging-phpmyadmin
+    restart: unless-stopped
+    environment:
+      PMA_HOST: mysql
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?set MYSQL_ROOT_PASSWORD in .env}
+    ports:
+      - "8086:80"
+    networks:
+      - staging-network
+    depends_on:
+      - mysql
+
+volumes:
+  mysql-data:
+  minio-data:
+
+networks:
+  staging-network:
+    driver: bridge

@@ -15,6 +15,7 @@ coverage/
 /.env
 **/.env.local
 **/.env.*.local
+deploy/**/.env
 
 # Backend secrets (belt-and-braces; also covered in apps/backend/.gitignore)
 **/application-secrets.properties
