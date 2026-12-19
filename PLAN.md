@@ -59,6 +59,55 @@ split, Flyway migrations, test pyramid + E2E, constructor injection.
 - **Acceptance:** `docker compose pull` succeeds for every service; staging
   stack starts; existing cars/images load; new upload works.
 
+### 0.2 Object storage direction — migrate MinIO → Garage (next release, proposed)
+
+- **Can we just point Garage at the MinIO volume? No.** On-disk formats are
+  unrelated: MinIO uses its own object/xl.meta layout under `/data`; Garage
+  stores chunks under `data_dir` plus an LMDB/SQLite metadata DB under
+  `metadata_dir`. Garage cannot read `minio-data`, and mounting it read-write
+  risks nothing useful. Garage gets its **own volume** (`garage-data`); keep
+  `minio-data` untouched as rollback until verified.
+- **Can the data be kept? Yes — copy it over the S3 API, not the disk.**
+  MySQL stores only object keys (`CarImage.fileName` + `imageType`) and serves
+  images through the backend `FileController` (`/api/v1/files/...`), so
+  **no DB rewrite is needed** provided object keys are preserved.
+- **App compatibility:** `MinioStorageService` uses bucketExists/makeBucket,
+  putObject, getObject, statObject, removeObject, listObjects(recursive),
+  and presigned GET URLs. Garage's S3 compatibility docs mark these
+  implemented (incl. presigned URLs and multipart); still run a compat spike
+  against a test Garage before cutover.
+- **Plan (pinned `dxflrs/garage:v2.6.0`):**
+  - [ ] Backup `minio-data` volume + dump volume; record object count/sizes
+    (`mc du`/`mc ls --recursive`) before touching anything.
+  - [ ] Add Garage alongside MinIO (separate compose profile during
+    migration). Single-node staging config: `replication_factor = 1`,
+    `metadata_dir=/var/lib/garage/meta`, `data_dir=/var/lib/garage/data`,
+    `[s3_api] api_bind_addr = "0.0.0.0:3900"`, admin API internal only,
+    `rpc_secret`/`admin_token` from env secrets. Single-node has no redundancy
+    — keep backups of both `meta` and `data` dirs (or plan multi-node later).
+  - [ ] Set `s3_region = "us-east-1"` in Garage (or pass `.region(...)` to
+    `MinioClient`); Garage rejects requests signed for a different region.
+  - [ ] Initialise Garage: `garage layout assign ...` + `garage layout apply`,
+    `garage key create otg-app`, `garage bucket create car-rental-app`,
+    `garage bucket allow --read --write --owner car-rental-app otg-app`.
+  - [ ] Maintenance window: stop writes, mirror
+    `mc mirror --overwrite --preserve <minio>/car-rental-app <garage>/car-rental-app`
+    (or rclone sync), verify counts/sizes/sample checksums, then update
+    backend env: `MINIO_URL=http://garage:3900`,
+    `MINIO_ACCESS_KEY`/`MINIO_SECRET_KEY` = Garage key ID/secret,
+    `MINIO_BUCKET_NAME=car-rental-app`, and route the existing
+    `MINIO_PUBLIC_URL` hostname through gateway/TLS to Garage:3900 (do not
+    change the public hostname unless necessary).
+  - [ ] Verify old images load, new uploads work, delete works, presigned URL
+    path works; keep old MinIO volume/container stopped as rollback for a
+    retention window (revert env; mirror new objects back if needed).
+  - [ ] Replace healthcheck (`mc ready local` is a MinIO-image feature): use
+    Garage admin/S3 health check; drop `MINIO_BROWSER_REDIRECT_URL`/MinIO
+    console host unless a Garage UI is added.
+  - [ ] Add storage integration test (Garage container) + E2E upload/display
+    coverage; update docs/CHANGELOG; remove `pgsty/minio` only after the
+    retention window.
+
 ---
 
 ## 1. Extract all configuration into env vars + demo env files
@@ -445,9 +494,11 @@ git; update Portainer env vars in 1 before deploying 1+.
    Host routing on the same gateway.
 3. **Gateway port:** → keep `STACK_HTTP_PORT=8081` for staging now (existing
    reverse proxy target), move to 80/443 at the edge when DNS/TLS is ready.
-4. **MinIO image trust:** → use pinned `pgsty/minio` for now; optionally mirror
-   into our own registry/GHCR or rebuild from MinIO source if third-party
-   rebuilds are not acceptable. Keep `MINIO_PUBLIC_URL` hostnames stable.
+4. **Object storage:** → pinned `pgsty/minio` bridges staging now; migrate to
+   Garage `dxflrs/garage:v2.6.0` next release via S3 mirror (see §0.2), keeping
+   `minio-data` frozen as rollback. Confirm whether single-node Garage
+   (`replication_factor = 1` + backups) is acceptable for staging or a
+   multi-node cluster is planned. Keep `MINIO_PUBLIC_URL` hostnames stable.
 5. **phpMyAdmin on staging:** → remove from staging (or `tools` profile, no
    public port). Admin DB access via SSH tunnel/exec.
 6. **Auth cookie migration:** → move from `localStorage` tokens to HttpOnly
