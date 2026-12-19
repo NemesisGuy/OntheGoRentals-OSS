@@ -67,6 +67,7 @@ services:
     restart: unless-stopped
     environment:
       - SPRING_PROFILES_ACTIVE=storage-minio
+      - SPRING_APPLICATION_NAME=OnTheGoRentals
       # Database Connection (uses service name 'mysql')
       - SPRING_DATASOURCE_URL=jdbc:mysql://mysql:3306/${MYSQL_DATABASE_NAME}?createDatabaseIfNotExist=true&useSSL=false&serverTimezone=UTC
       - SPRING_DATASOURCE_USERNAME=root
@@ -74,16 +75,35 @@ services:
       - SPRING_JPA_HIBERNATE_DDL_AUTO=update
       # MinIO Connection (uses service name 'minio')
       - MINIO_URL=http://minio:9000
+      - MINIO_PUBLIC_URL=${MINIO_PUBLIC_URL:-http://localhost:9002}
       - MINIO_ACCESS_KEY=${MINIO_ROOT_USER}
       - MINIO_SECRET_KEY=${MINIO_ROOT_PASSWORD}
       - MINIO_BUCKET_NAME=${MINIO_BUCKET_NAME}
+      # App URLs and cookies (the image has no application.properties; env supplies all required values)
+      - APP_PUBLIC_API_URL=${APP_PUBLIC_API_URL:-http://localhost:8087}
+      - APP_FRONTEND_URL=${APP_FRONTEND_URL:-http://localhost:8081}
+      - APP_SECURITY_REFRESH_COOKIE_NAME=${APP_SECURITY_REFRESH_COOKIE_NAME:-rtk}
+      - APP_SECURITY_REFRESH_COOKIE_PATH=${APP_SECURITY_REFRESH_COOKIE_PATH:-/api}
+      - APP_SECURITY_COOKIE_SECURE=${APP_SECURITY_COOKIE_SECURE:-false}
       # JWT Configuration
       - JWT_SECRET=${JWT_SECRET_KEY}
       - JWT_EXPIRATION=${JWT_ACCESS_TOKEN_EXPIRATION_MS}
-      - JWT_REFRESH_TOKEN.EXPIRATION-MS=${JWT_REFRESH_TOKEN_EXPIRATION_MS}
+      - JWT_REFRESH_TOKEN_EXPIRATION_MS=${JWT_REFRESH_TOKEN_EXPIRATION_MS}
       # Google OAuth2 Configuration
-      - GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID}
-      - GOOGLE_CLIENT_SECRET=${GOOGLE_CLIENT_SECRET}
+      - SPRING_SECURITY_OAUTH2_CLIENT_REGISTRATION_GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID}
+      - SPRING_SECURITY_OAUTH2_CLIENT_REGISTRATION_GOOGLE_CLIENT_SECRET=${GOOGLE_CLIENT_SECRET}
+      - SPRING_SECURITY_OAUTH2_CLIENT_REGISTRATION_GOOGLE_REDIRECT_URI=${GOOGLE_REDIRECT_URI:-http://localhost:8087/login/oauth2/code/google}
+      - SPRING_SECURITY_OAUTH2_CLIENT_REGISTRATION_GOOGLE_SCOPE=openid,email,profile
+      # Mail (defaults are dummy local values; point at Mailpit/Mailhog for real sending)
+      - SPRING_MAIL_HOST=${SPRING_MAIL_HOST:-localhost}
+      - SPRING_MAIL_PORT=${SPRING_MAIL_PORT:-1025}
+      - SPRING_MAIL_USERNAME=${SPRING_MAIL_USERNAME:-dev}
+      - SPRING_MAIL_PASSWORD=${SPRING_MAIL_PASSWORD:-dev}
+      - SPRING_MAIL_PROPERTIES_MAIL_SMTP_AUTH=${SPRING_MAIL_PROPERTIES_MAIL_SMTP_AUTH:-false}
+      - SPRING_MAIL_PROPERTIES_MAIL_SMTP_STARTTLS_ENABLE=${SPRING_MAIL_PROPERTIES_MAIL_SMTP_STARTTLS_ENABLE:-false}
+      - APP_EMAIL_FROM=${APP_EMAIL_FROM:-no-reply@example.test}
+      # Actuator
+      - MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE=${MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE:-health,info,prometheus}
     ports:
       - "8087:8080"
     networks:

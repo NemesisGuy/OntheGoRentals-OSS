@@ -51,7 +51,18 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### Fixed
 
--   Replaced `minio/minio:latest` (official images removed from Docker Hub —
+-   Staging backend startup (`Could not resolve placeholder
+    'app.security.refresh-cookie.name'`): the published image intentionally ships
+    no `application.properties`, so `deploy/staging/docker-compose.yml` now
+    supplies every required Spring property via env vars — refresh-cookie
+    name/path, app URLs, mail sender, actuator exposure — and maps
+    `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET`/`GOOGLE_REDIRECT_URI` to the
+    `SPRING_SECURITY_OAUTH2_CLIENT_REGISTRATION_GOOGLE_*` names that Spring
+    OAuth2 and `@Value` placeholders actually read. Root compose fixed too
+    (`JWT_REFRESH_TOKEN.EXPIRATION-MS` typo, missing app/mail vars, same OAuth
+    mapping). Verified by booting the published image against throwaway MySQL +
+    MinIO with dummy values (`Started BackendApplication`).
+-   Replaced `minio/minio:latest` (official images removed from Docker Hub -
     now HTTP 404) with pinned `pgsty/minio:RELEASE.2026-08-04T00-00-00Z` in the
     staging and root compose files; same `/data` layout and `mc ready local`
     healthcheck, existing `minio-data` volume preserved.

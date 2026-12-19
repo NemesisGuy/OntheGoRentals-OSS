@@ -34,9 +34,11 @@ split, Flyway migrations, test pyramid + E2E, constructor injection.
   `localStorage` (`token`/`accessToken`) and sent as `Bearer`; refresh endpoint
   `/api/v1/auth/refresh`; Google OAuth starts at
   `${apiBase}/oauth2/authorization/google`.
-- Staging compose (`deploy/staging/docker-compose.yml`) currently publishes 5
-  services (mysql 3307, minio 9012/9013, backend 8087, frontend 8081,
-  phpMyAdmin 8086) and externalises 8 variables.
+- Staging compose (`deploy/staging/docker-compose.yml`) publishes 5 services
+  (mysql 3307, minio 9012/9013, backend 8087, frontend 8081, phpMyAdmin 8086),
+  interpolates 8 Portainer variables and supplies all non-secret Spring
+  property defaults as env vars (required because the image ships no
+  `application.properties`).
 
 ### 0.1 Immediate incident — MinIO image removed from Docker Hub (fixed)
 

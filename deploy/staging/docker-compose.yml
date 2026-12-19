@@ -70,30 +70,43 @@ services:
     restart: unless-stopped
     environment:
       - SPRING_PROFILES_ACTIVE=staging,storage-minio
+      - SPRING_APPLICATION_NAME=OnTheGoRentals
+      # Database
       - SPRING_DATASOURCE_URL=jdbc:mysql://mysql:3306/OnTheGoRentalsDatabase?createDatabaseIfNotExist=true&allowPublicKeyRetrieval=true&useSSL=false&serverTimezone=UTC
       - SPRING_DATASOURCE_USERNAME=root
       - SPRING_DATASOURCE_PASSWORD=${MYSQL_ROOT_PASSWORD:?set MYSQL_ROOT_PASSWORD in .env}
       - SPRING_JPA_HIBERNATE_DDL_AUTO=update
+      # Object storage (the SDK reads these via @Value("${minio.*}"))
       - MINIO_URL=http://minio:9000
       - MINIO_PUBLIC_URL=https://minio-api.nemesisnet.co.za
-      - APP_PUBLIC_API_URL=https://otgrapi.nemesisnet.co.za
       - MINIO_ACCESS_KEY=${MINIO_ROOT_USER:-minioadmin}
       - MINIO_SECRET_KEY=${MINIO_ROOT_PASSWORD:-minioadmin}
       - MINIO_BUCKET_NAME=car-rental-app
+      # App URLs and cookies (required: the image has no application.properties)
+      - APP_PUBLIC_API_URL=https://otgrapi.nemesisnet.co.za
+      - APP_FRONTEND_URL=https://otgr.nemesisnet.co.za
+      - APP_SECURITY_REFRESH_COOKIE_NAME=${APP_SECURITY_REFRESH_COOKIE_NAME:-rtk}
+      - APP_SECURITY_REFRESH_COOKIE_PATH=${APP_SECURITY_REFRESH_COOKIE_PATH:-/api}
+      - APP_SECURITY_COOKIE_SECURE=${APP_SECURITY_COOKIE_SECURE:-true}
+      # JWT
       - JWT_SECRET=${JWT_SECRET:?set JWT_SECRET in .env}
       - JWT_EXPIRATION=36000000
       - JWT_REFRESH_TOKEN_EXPIRATION_MS=604800000
-      - GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID:?set GOOGLE_CLIENT_ID in .env}
-      - GOOGLE_CLIENT_SECRET=${GOOGLE_CLIENT_SECRET:?set GOOGLE_CLIENT_SECRET in .env}
-      - GOOGLE_REDIRECT_URI=https://otgrapi.nemesisnet.co.za/login/oauth2/code/google
-      - APP_FRONTEND_URL=https://otgr.nemesisnet.co.za
+      # Google OAuth2 (Spring expects the spring.security.oauth2.client.registration.google.* names)
+      - SPRING_SECURITY_OAUTH2_CLIENT_REGISTRATION_GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID:?set GOOGLE_CLIENT_ID in .env}
+      - SPRING_SECURITY_OAUTH2_CLIENT_REGISTRATION_GOOGLE_CLIENT_SECRET=${GOOGLE_CLIENT_SECRET:?set GOOGLE_CLIENT_SECRET in .env}
+      - SPRING_SECURITY_OAUTH2_CLIENT_REGISTRATION_GOOGLE_REDIRECT_URI=${GOOGLE_REDIRECT_URI:-https://otgrapi.nemesisnet.co.za/login/oauth2/code/google}
+      - SPRING_SECURITY_OAUTH2_CLIENT_REGISTRATION_GOOGLE_SCOPE=openid,email,profile
+      # Mail
       - SPRING_MAIL_HOST=smtp-relay.brevo.com
       - SPRING_MAIL_PORT=587
       - SPRING_MAIL_USERNAME=${SPRING_MAIL_USERNAME:?set SPRING_MAIL_USERNAME in .env}
       - SPRING_MAIL_PASSWORD=${SPRING_MAIL_PASSWORD:?set SPRING_MAIL_PASSWORD in .env}
       - SPRING_MAIL_PROPERTIES_MAIL_SMTP_AUTH=true
       - SPRING_MAIL_PROPERTIES_MAIL_SMTP_STARTTLS_ENABLE=true
-      - APP_EMAIL_FROM=no-reply@nemesisnet.co.za
+      - APP_EMAIL_FROM=${APP_EMAIL_FROM:-no-reply@nemesisnet.co.za}
+      # Actuator (separate LGTM stack scrapes /actuator/prometheus)
+      - MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE=${MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE:-health,info,prometheus}
     ports:
       - "8087:8080"
     networks:
