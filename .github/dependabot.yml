@@ -11,8 +11,17 @@ updates:
       # major upgrades are tracked deliberately, not as automatic PRs.
       - dependency-name: "*"
         update-types: ["version-update:semver-major"]
+    groups:
+      # One batched PR per weekly run for minor/patch updates (jjwt-api/impl/jackson
+      # always move together; split PRs for one version caused noise).
+      maven-minor-and-patch:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"
 
-  # npm — root workspace lockfile covers apps/frontend
+  # npm - root workspace lockfile covers apps/frontend
   - package-ecosystem: "npm"
     directory: "/"
     schedule:
@@ -21,6 +30,13 @@ updates:
     ignore:
       - dependency-name: "*"
         update-types: ["version-update:semver-major"]
+    groups:
+      npm-minor-and-patch:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"
 
   - package-ecosystem: "github-actions"
     directory: "/"

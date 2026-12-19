@@ -26,7 +26,8 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
     -   Spring Boot `3.5.0` → `3.5.16` (stays on the 3.x line, Java 21).
     -   `springdoc-openapi-starter-webmvc-ui` `2.8.8` → `2.10.2`.
     -   `mysql-connector-j` `9.2.0` → `9.7.0`.
-    -   `jjwt` (`api`, `impl`, `jackson`) `0.12.6` → `0.12.7`.
+    -   `jjwt` (`api`, `impl`, `jackson`) `0.12.6` → `0.13.0` (0.13.0 makes
+        `JacksonDeserializer`'s constructor public; all three artifacts bumped together).
     -   `google-api-client` `2.2.0` → `2.9.4`; `google-http-client-jackson2` `1.43.3` → `2.2.1`.
     -   `io.minio:minio` `8.5.17` → `9.0.4`, with explicit
         `com.squareup.okhttp3:okhttp-jvm:5.5.1` (required because OkHttp 5's plain
@@ -48,6 +49,10 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
         `jquery`, `dotenv` (unused; Vite loads env natively).
     -   Removed unused `BootstrapVueNext` import from `src/main.js`
         (never installed via `.use()`; export no longer exists in 1.x).
+-   **CI / Dependabot**
+    -   Minor and patch updates for Maven and npm are grouped into one PR per
+        weekly run, preventing split PRs for related artifacts (e.g. the three
+        `jjwt` modules).
 
 ### Fixed
 
